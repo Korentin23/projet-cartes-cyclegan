@@ -1,0 +1,14 @@
+# Données et sorties (trop lourdes pour git)
+data/
+outputs/
+
+# Python
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.venv/
+
+# Poids des modèles (trop lourds pour GitHub)
+checkpoints/
+*.pth
+*.pt
