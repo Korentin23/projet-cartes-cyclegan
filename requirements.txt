@@ -4,4 +4,4 @@ matplotlib
 jupyter
 torch
 torchvision
-skimage
+scikit-image
