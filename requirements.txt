@@ -2,3 +2,6 @@ numpy
 pillow
 matplotlib
 jupyter
+torch
+torchvision
+skimage
