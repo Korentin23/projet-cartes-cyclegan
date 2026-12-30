@@ -12,6 +12,7 @@ import json
 
 import numpy as np
 import torch
+from torch.utils.data import Dataset
 from tqdm.auto import tqdm
 
 from src.config import OUTPUTS_DIR
@@ -77,3 +78,34 @@ def save_results(res, name, extra=None):
 def load_results(name):
     with open(RESULTS_DIR / f"{name}.json") as f:
         return json.load(f)
+
+
+def evaluate_checkpoint(path, test_ds, device, max_items=None, recompute=False):
+    """Évalue un checkpoint du notebook 02, ou relit ses résultats s'ils existent déjà.
+
+    Nom des résultats : <dossier de l'expérience>_ep<époque>, suivi de _n<max_items> si on n'évalue
+    qu'une partie du test. Renvoie le dict de résultats (summary, per_image, confusion...).
+    """
+    G, cfg = load_generator(path, device)
+    name = f"{path.parent.name}_ep{cfg['epoch']:03d}" + (f"_n{max_items}" if max_items else "")
+    if (RESULTS_DIR / f"{name}.json").exists() and not recompute:
+        return load_results(name)
+    res = evaluate_generator(G, test_ds, device, max_items=max_items)
+    save_results(res, name, extra={"checkpoint": f"{path.parent.name}/{path.name}", "config": cfg})
+    return {"name": name, **res}
+
+
+class HiResInput(Dataset):
+    """Photo de test en haute résolution (entrée des modèles officiels, 256 px)
+    + vraie carte à la taille d'évaluation (128 px). Les deux jeux doivent avoir les mêmes fichiers."""
+
+    def __init__(self, ds_input, ds_eval):
+        assert [p.name for p in ds_input.files_A] == [p.name for p in ds_eval.files_A], "fichiers différents"
+        self.ds_input, self.ds_eval = ds_input, ds_eval
+
+    def __len__(self):
+        return len(self.ds_eval)
+
+    def __getitem__(self, i):
+        s = self.ds_eval[i]
+        return {"A": self.ds_input[i]["A"], "B": s["B"], "name": s["name"]}
