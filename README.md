@@ -73,6 +73,23 @@ La première cellule monte Drive et se place dans le projet toute seule. Les don
 sur le disque local de Colab au début (lire les images sur Drive serait très lent) ; les checkpoints
 sont écrits dans le projet sur Drive, pour être conservés après la fin de la session.
 
+**Après une coupure** (session expirée, onglet fermé) : rouvrir le notebook, remettre le GPU,
+et tout réexécuter **sans changer les réglages**. Avec `RESUME = True`, l'entraînement reprend à
+la dernière époque terminée.
+
+## Checkpoints
+
+Chaque expérience a son dossier `checkpoints/<EXP_NAME>/` (par exemple `cyclegan_disjoint_256`) :
+
+- `last.pt` : l'état complet après la dernière époque (réseaux, optimiseurs, schedulers, historique),
+  pour reprendre l'entraînement ;
+- `G_epXXX.pt` : les deux générateurs toutes les 10 époques et à la fin, pour l'évaluation ;
+- `samples/epoch_XXX.png` : les cartes générées pour 4 photos de test fixes, à chaque époque ;
+- `config.json` : les réglages de l'expérience.
+
+Le mode `QUICK_TEST` écrit dans un dossier séparé (`..._quick`), qui n'écrase jamais un vrai entraînement.
+Les checkpoints ne sont pas sur GitHub (trop lourds, `last.pt` pèse quelques centaines de Mo) : ils restent sur Drive.
+
 ## Données
 
 Dataset **maps** de pix2pix : chaque fichier est une image 1200 x 600, avec la photo
