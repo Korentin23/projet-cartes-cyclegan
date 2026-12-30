@@ -47,17 +47,31 @@ pip install -r requirements.txt
 python -m src.data.download
 ```
 
-### Sur Google Colab
+### Sur Google Colab (entraînements longs, GPU)
 
-Envoyer le dossier sur Google Drive, puis dans une cellule :
+**Une seule fois** : dans un notebook Colab vide, cloner le dépôt dans Google Drive,
+puis télécharger et préparer les données (une dizaine de minutes, une fois par compte Google).
 
 ```python
 from google.colab import drive
 drive.mount('/content/drive')
-%cd /content/drive/MyDrive/projet-cartes-cyclegan/notebooks
+%cd /content/drive/MyDrive
+!git clone https://github.com/Korentin23/projet-cartes-cyclegan.git
+%cd /content/drive/MyDrive/projet-cartes-cyclegan
+!python -m src.data.download
+!python -m src.data.prepare
 ```
 
-Le reste du notebook fonctionne sans modification.
+**À chaque entraînement** :
+
+1. Ouvrir `notebooks/02_cycleGAN.ipynb` depuis Drive (clic droit > Ouvrir avec > Google Colaboratory).
+2. Exécution > Modifier le type d'exécution > **GPU** (T4). La première cellule doit afficher `Device : cuda`.
+3. Pour récupérer la dernière version du code : `!git -C /content/drive/MyDrive/projet-cartes-cyclegan pull`.
+4. Régler `SPLIT_MODE`, `IMG_SIZE`, `QUICK_TEST`, puis Exécution > Tout exécuter.
+
+La première cellule monte Drive et se place dans le projet toute seule. Les données sont copiées
+sur le disque local de Colab au début (lire les images sur Drive serait très lent) ; les checkpoints
+sont écrits dans le projet sur Drive, pour être conservés après la fin de la session.
 
 ## Données
 
